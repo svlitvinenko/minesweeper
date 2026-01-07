@@ -2,18 +2,20 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
-import 'package:minesweeper/src/domain/models/board_entity.dart';
 import 'package:minesweeper/src/domain/models/cell_entity.dart';
 import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
+import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
 import 'package:minesweeper/src/presentation/common/components/constrained_body.dart';
+import 'package:minesweeper/src/presentation/common/components/spacing.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
 import 'package:minesweeper/src/presentation/game/widgets/board.dart';
 import 'package:minesweeper/src/presentation/game/widgets/confetti_wrapper.dart';
 import 'package:minesweeper/src/presentation/game/widgets/game_actions.dart';
 import 'package:minesweeper/src/presentation/game/widgets/game_status.dart';
+import 'package:minesweeper/src/presentation/game/widgets/game_timer.dart';
 import 'package:minesweeper/src/util/trigger.dart';
 
 class GameScreen extends StatefulWidget {
@@ -26,7 +28,7 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late final ValueNotifier<BoardEntity> controller;
+  late final Minesweeper minesweeper;
   late final Trigger confettiTrigger;
   late final GlobalKey boardKey;
 
@@ -35,30 +37,33 @@ class _GameScreenState extends State<GameScreen> {
   late final AudioPlayer victoryAudioPlayer;
   late final AudioPlayer failAudioPlayer;
   late final AudioPlayer bombAudioPlayer;
+  late final AudioPlayer tickAudioPlayer;
 
   @override
   void initState() {
     boardKey = GlobalKey();
-    controller = ValueNotifier(BoardEntity.empty(difficulty: widget.difficulty));
+    minesweeper = Minesweeper(difficulty: widget.difficulty);
     confettiTrigger = Trigger();
-    controller.addListener(onBoardChanged);
+    minesweeper.addListener(onBoardChanged);
     clickAudioPlayer = AudioPlayer();
     markAudioPlayer = AudioPlayer();
     victoryAudioPlayer = AudioPlayer();
     failAudioPlayer = AudioPlayer();
     bombAudioPlayer = AudioPlayer();
+    tickAudioPlayer = AudioPlayer();
     super.initState();
   }
 
   @override
   void dispose() {
-    controller.dispose();
+    minesweeper.dispose();
     confettiTrigger.dispose();
     clickAudioPlayer.dispose();
     markAudioPlayer.dispose();
     victoryAudioPlayer.dispose();
     failAudioPlayer.dispose();
     bombAudioPlayer.dispose();
+    tickAudioPlayer.dispose();
     super.dispose();
   }
 
@@ -66,7 +71,14 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: GameStatus(controller: controller),
+        title: GameStatus(controller: minesweeper),
+        actions: [
+          GameTimer(
+            minesweeper: minesweeper,
+            audioPlayer: tickAudioPlayer,
+          ),
+          Spacing.medium(),
+        ],
       ),
       body: ConfettiWrapper(
         trigger: confettiTrigger,
@@ -78,7 +90,7 @@ class _GameScreenState extends State<GameScreen> {
               Align(
                 child: Board(
                   key: boardKey,
-                  controller: controller,
+                  minesweeper: minesweeper,
                   onMarkPressed: onCellMarkPressed,
                   onOpenPressed: onCellOpenPressed,
                 ),
@@ -98,30 +110,30 @@ class _GameScreenState extends State<GameScreen> {
 
   void onCellOpenPressed(CellEntity cell) {
     playClickSound();
-    controller.value = controller.value.open(cell);
+    minesweeper.value = minesweeper.value.open(cell);
   }
 
   void onCellMarkPressed(CellEntity cell) {
     playMarkSound();
-    controller.value = controller.value.mark(cell);
+    minesweeper.value = minesweeper.value.mark(cell);
   }
 
   Future<void> onRestartPressed() async {
     final Difficulty? difficulty = await showDifficultyModal(context);
     if (!mounted || !context.mounted) return;
     if (difficulty == null) return;
-    controller.value = BoardEntity.empty(difficulty: difficulty);
+    minesweeper.reset(difficulty: difficulty);
   }
 
   void onBoardChanged() {
-    final status = controller.value.progress;
+    final status = minesweeper.value.progress;
     switch (status) {
       case NotStarted():
         HapticFeedback.mediumImpact();
         return;
       case Lost():
         HapticFeedback.heavyImpact();
-        _playExplosion(
+        _playExplosions(
           context,
           coordinates: status.coordinates,
         );
@@ -135,20 +147,22 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  void _playExplosion(BuildContext context, {required CoordinatesEntity coordinates}) {
+  void _playExplosions(BuildContext context, {required List<CoordinatesEntity> coordinates}) {
     playBombSound();
     playFailSound();
-    final Difficulty difficulty = controller.value.difficulty;
-    final RenderBox renderBox = boardKey.currentContext?.findRenderObject() as RenderBox;
-    final Offset boardOffset = renderBox.localToGlobal(Offset.zero);
-    final Size boardSize = renderBox.size;
-    final Size size = Size(
-      boardSize.width / difficulty.size,
-      boardSize.height / difficulty.size,
-    );
-    final Offset offset = boardOffset + Offset(coordinates.x * size.width, coordinates.y * size.height);
+    for (final c in coordinates) {
+      final Difficulty difficulty = minesweeper.value.difficulty;
+      final RenderBox renderBox = boardKey.currentContext?.findRenderObject() as RenderBox;
+      final Offset boardOffset = renderBox.localToGlobal(Offset.zero);
+      final Size boardSize = renderBox.size;
+      final Size size = Size(
+        boardSize.width / difficulty.size,
+        boardSize.height / difficulty.size,
+      );
+      final Offset offset = boardOffset + Offset(c.x * size.width, c.y * size.height);
 
-    _showOverlay(context, offset, size);
+      _showOverlay(context, offset, size);
+    }
   }
 
   void _showOverlay(BuildContext context, Offset offset, Size size) {

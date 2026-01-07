@@ -9,8 +9,10 @@ final class NotStarted extends ProgressEntity {
 }
 
 final class Lost extends ProgressEntity {
-  final CoordinatesEntity coordinates;
-  const Lost(this.coordinates);
+  final List<CoordinatesEntity> coordinates;
+  final LostReason reason;
+
+  const Lost(this.coordinates, this.reason);
 }
 
 final class Won extends ProgressEntity {
@@ -22,4 +24,9 @@ final class Progress extends ProgressEntity {
 
   final int marks;
   final int bombsTotal;
+}
+
+enum LostReason {
+  openedBomb,
+  deadline,
 }

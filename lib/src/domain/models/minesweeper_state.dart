@@ -7,36 +7,15 @@ import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
 
-final class BoardEntity {
+final class MinesweeperState {
   static final Random _kRandom = Random.secure();
   final List<CellEntity> _cells;
   final Difficulty difficulty;
+  final DateTime? deadline;
 
-  BoardEntity._(this._cells, this.difficulty);
+  MinesweeperState._(List<CellEntity> cells, this.difficulty, this.deadline) : _cells = cells;
 
-  bool get _isEmpty => _cells.none((c) => c.isBomb);
-
-  bool get _isWon => !_isEmpty && _cells.where((e) => e.isBomb).every((e) => e.isMarked) && _cells.none((c) => !c.isBomb && !c.isOpened);
-
-  int get _marks => _cells.where((c) => c.isMarked).length;
-
-  CellEntity? get openedBomb => _cells.firstWhereOrNull((c) => c.isOpened && c.isBomb);
-
-  bool get _isLost => openedBomb != null;
-
-  bool get canInteract => _isEmpty || !(_isLost || _isWon);
-
-  ProgressEntity get progress {
-    if (_isEmpty) return NotStarted();
-    if (_isWon) return Won();
-
-    final CellEntity? openedBomb = this.openedBomb;
-    if (openedBomb != null) return Lost(openedBomb.coordinates);
-
-    return Progress(_marks, difficulty.bombs);
-  }
-
-  factory BoardEntity.empty({required Difficulty difficulty}) {
+  factory MinesweeperState.empty({required Difficulty difficulty}) {
     final List<CellEntity> cells = List.generate(
       difficulty.size,
       (y) => List.generate(
@@ -50,10 +29,10 @@ final class BoardEntity {
       ),
     ).expand((e) => e).toList();
 
-    return BoardEntity._(cells, difficulty);
+    return MinesweeperState._(cells, difficulty, null);
   }
 
-  factory BoardEntity._generate({required Difficulty difficulty, CoordinatesEntity? except}) {
+  factory MinesweeperState.generate({required Difficulty difficulty, CoordinatesEntity? except}) {
     final List<CellEntity> cells = List.generate(
       difficulty.size,
       (y) => List.generate(
@@ -84,7 +63,42 @@ final class BoardEntity {
       );
       b++;
     }
-    return BoardEntity._(cells, difficulty);
+
+    final DateTime deadline = DateTime.now().add(difficulty.duration);
+    return MinesweeperState._(cells, difficulty, deadline);
+  }
+
+  bool get isEmpty => _cells.none((c) => c.isBomb);
+
+  bool get isWon =>
+      !isEmpty &&
+      _cells.where((e) => e.isBomb).every((e) => e.isMarked) &&
+      _cells.none((c) => !c.isBomb && !c.isOpened);
+
+  int get marks => _cells.where((c) => c.isMarked).length;
+
+  List<CellEntity> get openedBombs => _cells.where((c) => c.isOpened && c.isBomb).toList();
+
+  bool get isLost => openedBombs.isNotEmpty;
+
+  bool get canInteract => isEmpty || !(isLost || isWon);
+
+  ProgressEntity get progress {
+    if (isEmpty) return NotStarted();
+    if (isWon) return Won();
+
+    final List<CellEntity> openedBombs = this.openedBombs;
+    if (openedBombs.isNotEmpty) {
+      return Lost(
+        openedBombs.map((e) => e.coordinates).toList(),
+        switch (openedBombs.length) {
+          1 => LostReason.openedBomb,
+          _ => LostReason.deadline,
+        },
+      );
+    }
+
+    return Progress(marks, difficulty.bombs);
   }
 
   CellEntity getCellAt({required int x, required int y}) {
@@ -113,10 +127,10 @@ final class BoardEntity {
     return BombNeighbors.fromCount(result);
   }
 
-  BoardEntity open(CellEntity cell) {
+  MinesweeperState open(CellEntity cell) {
     if (!canInteract) return this;
-    if (_isEmpty) {
-      final board = BoardEntity._generate(difficulty: difficulty, except: cell.coordinates);
+    if (isEmpty) {
+      final board = MinesweeperState.generate(difficulty: difficulty, except: cell.coordinates);
       return board.open(board.getCellAt(x: cell.coordinates.x, y: cell.coordinates.y));
     }
     final Set<CellEntity> cellsToOpen = _getCellsToOpen(seed: cell);
@@ -134,11 +148,11 @@ final class BoardEntity {
       );
     }
 
-    return BoardEntity._(cells, difficulty);
+    return MinesweeperState._(cells, difficulty, deadline);
   }
 
-  BoardEntity mark(CellEntity cell) {
-    if (!canInteract || _isEmpty) return this;
+  MinesweeperState mark(CellEntity cell) {
+    if (!canInteract || isEmpty) return this;
     if (cell.isOpened) return this;
 
     final List<CellEntity> cells = _cells
@@ -149,7 +163,27 @@ final class BoardEntity {
         )
         .toList();
 
-    return BoardEntity._(cells, difficulty);
+    return MinesweeperState._(cells, difficulty, deadline);
+  }
+
+  Set<CellEntity> _getCellsToOpen({required CellEntity? seed, Set<CellEntity>? result}) {
+    final Set<CellEntity> r = result ?? {};
+    if (seed == null) return r;
+
+    final bool isAdded = r.add(seed);
+    if (!isAdded) return r;
+
+    if (getBombsNear(cell: seed).count == 0 && !seed.isBomb) {
+      _getCellsToOpen(seed: _centerLeftOf(seed), result: r);
+      _getCellsToOpen(seed: _centerRightOf(seed), result: r);
+      _getCellsToOpen(seed: _topLeftOf(seed), result: r);
+      _getCellsToOpen(seed: _topRightOf(seed), result: r);
+      _getCellsToOpen(seed: _topCenterOf(seed), result: r);
+      _getCellsToOpen(seed: _bottomLeftOf(seed), result: r);
+      _getCellsToOpen(seed: _bottomRightOf(seed), result: r);
+      _getCellsToOpen(seed: _bottomCenterOf(seed), result: r);
+    }
+    return r;
   }
 
   CellEntity? _centerLeftOf(CellEntity cell) {
@@ -192,23 +226,14 @@ final class BoardEntity {
     return result;
   }
 
-  Set<CellEntity> _getCellsToOpen({required CellEntity? seed, Set<CellEntity>? result}) {
-    final Set<CellEntity> r = result ?? {};
-    if (seed == null) return r;
-
-    final bool isAdded = r.add(seed);
-    if (!isAdded) return r;
-
-    if (getBombsNear(cell: seed).count == 0 && !seed.isBomb) {
-      _getCellsToOpen(seed: _centerLeftOf(seed), result: r);
-      _getCellsToOpen(seed: _centerRightOf(seed), result: r);
-      _getCellsToOpen(seed: _topLeftOf(seed), result: r);
-      _getCellsToOpen(seed: _topRightOf(seed), result: r);
-      _getCellsToOpen(seed: _topCenterOf(seed), result: r);
-      _getCellsToOpen(seed: _bottomLeftOf(seed), result: r);
-      _getCellsToOpen(seed: _bottomRightOf(seed), result: r);
-      _getCellsToOpen(seed: _bottomCenterOf(seed), result: r);
-    }
-    return r;
+  MinesweeperState openAllBombs() {
+    final cells = _cells.toList().map((e) {
+      if (e.isBomb && !e.isOpened) {
+        return CellEntity(isMarked: e.isMarked, coordinates: e.coordinates, isBomb: e.isBomb, isOpened: true);
+      } else {
+        return e;
+      }
+    }).toList();
+    return MinesweeperState._(cells, difficulty, deadline);
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:minesweeper/src/domain/models/board_entity.dart';
+import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
 
 class GameStatus extends StatelessWidget {
@@ -8,7 +8,7 @@ class GameStatus extends StatelessWidget {
     required this.controller,
   });
 
-  final ValueNotifier<BoardEntity> controller;
+  final Minesweeper controller;
 
   @override
   Widget build(BuildContext context) {
