@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:minesweeper/src/presentation/common/dimensions/spaces.dart';
 import 'package:minesweeper/src/util/function_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -16,6 +17,13 @@ class Logo extends StatelessWidget {
     return FittedBox(
       child: Column(
         children: [
+          Align(
+            child: Image.asset(
+              'assets/images/flag.png',
+              width: Spaces.giantExtent * 2,
+              height: Spaces.giantExtent * 2,
+            ),
+          ),
           Text(
             'Minesweeper',
             style: Theme.of(context).textTheme.headlineMedium,

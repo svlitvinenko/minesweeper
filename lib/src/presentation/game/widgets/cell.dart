@@ -107,10 +107,13 @@ class Cell extends StatelessWidget {
                             duration: Duration(milliseconds: 300),
                             curve: Curves.easeInOutCubic,
                             turns: isFlagOffsetEnabled ? -0.125 : 0,
-                                  child: SvgPicture.asset(
-                                    'assets/images/flag.svg',
-                                    width: constraints.maxWidth * 2 / 3,
-                                    height: constraints.maxHeight * 2 / 3,
+                                  child: Transform.scale(
+                                    scale: 1.25,
+                                    child: Image.asset(
+                                      'assets/images/flag.png',
+                                      width: constraints.maxWidth * 2 / 3,
+                                      height: constraints.maxHeight * 2 / 3,
+                                    ),
                                   ),
                                 ),
                               ),
