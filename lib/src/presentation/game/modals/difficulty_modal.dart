@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/presentation/common/components/constrained_body.dart';
+import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/insets.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/spaces.dart';
@@ -21,75 +22,77 @@ class _DifficultyModalBody extends StatelessWidget {
         child: ConstrainedBody(
           maxScale: InterfaceScales.medium,
           alignment: Alignment.center,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Spaces.mediumExtent),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Choose difficulty',
-                    style: Theme.of(context).textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: Spaces.giantExtent),
-                  ...Difficulty.values.map((difficulty) {
-                    return ListTile(
-                      title: Text(
-                        switch (difficulty) {
-                          Difficulty.monkey => 'Monkey',
-                          Difficulty.easy => 'Easy',
-                          Difficulty.medium => 'Medium',
-                          Difficulty.hard => 'Hard',
-                          Difficulty.hell => 'Hell',
-                        },
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      leading: Text(
-                        switch (difficulty) {
-                          Difficulty.monkey => '🐒',
-                          Difficulty.easy => '🌱',
-                          Difficulty.medium => '⚡',
-                          Difficulty.hard => '💀',
-                          Difficulty.hell => '🔥',
-                        },
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          height: 1.0,
+          child: Material(
+            child: MineContainer(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Spaces.mediumExtent),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Choose difficulty',
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: Spaces.giantExtent),
+                    ...Difficulty.values.map((difficulty) {
+                      return ListTile(
+                        title: Text(
+                          switch (difficulty) {
+                            Difficulty.monkey => 'Monkey',
+                            Difficulty.easy => 'Easy',
+                            Difficulty.medium => 'Medium',
+                            Difficulty.hard => 'Hard',
+                            Difficulty.hell => 'Hell',
+                          },
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                      ),
-                      trailing: IntrinsicHeight(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/images/bomb.svg',
-                              width: Spaces.mediumExtent,
-                              height: Spaces.mediumExtent,
-                            ),
-                            SizedBox(width: Spaces.smallExtent),
-                            Text(
-                              'x${difficulty.bombs.toString().padLeft(2, '0')}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            SizedBox(width: Spaces.smallExtent),
-                            SvgPicture.asset(
-                              'assets/images/grid.svg',
-                              width: Spaces.mediumExtent,
-                              height: Spaces.mediumExtent,
-                            ),
-                            SizedBox(width: Spaces.smallExtent),
-                            Text(
-                              '${difficulty.size}x${difficulty.size}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
+                        leading: Text(
+                          switch (difficulty) {
+                            Difficulty.monkey => '🐒',
+                            Difficulty.easy => '🌱',
+                            Difficulty.medium => '⚡',
+                            Difficulty.hard => '💀',
+                            Difficulty.hell => '🔥',
+                          },
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            height: 1.0,
+                          ),
                         ),
-                      ),
-                      onTap: () => Navigator.of(context).pop(difficulty),
-                    );
-                  }),
-                ],
+                        trailing: IntrinsicHeight(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/images/bomb.svg',
+                                width: Spaces.mediumExtent,
+                                height: Spaces.mediumExtent,
+                              ),
+                              SizedBox(width: Spaces.smallExtent),
+                              Text(
+                                'x${difficulty.bombs.toString().padLeft(2, '0')}',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              SizedBox(width: Spaces.smallExtent),
+                              SvgPicture.asset(
+                                'assets/images/grid.svg',
+                                width: Spaces.mediumExtent,
+                                height: Spaces.mediumExtent,
+                              ),
+                              SizedBox(width: Spaces.smallExtent),
+                              Text(
+                                '${difficulty.size}x${difficulty.size}',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        onTap: () => Navigator.of(context).pop(difficulty),
+                      );
+                    }),
+                  ],
+                ),
               ),
             ),
           ),

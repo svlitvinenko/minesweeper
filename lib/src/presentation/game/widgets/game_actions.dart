@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minesweeper/src/presentation/common/components/mine_text_button.dart';
 
 class GameActions extends StatelessWidget {
   const GameActions({
@@ -10,11 +11,9 @@ class GameActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: TextButton(
-        onPressed: onRestartPressed,
-        child: Text('Restart'),
-      ),
+    return MineTextButton(
+      text: 'Restart',
+      onPressed: onRestartPressed,
     );
   }
 }

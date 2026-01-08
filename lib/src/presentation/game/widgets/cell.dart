@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/bomb_neighbors.dart';
 import 'package:minesweeper/src/domain/models/cell_entity.dart';
+import 'package:minesweeper/src/domain/models/minesweeper.dart';
 
 class Cell extends StatelessWidget {
   const Cell({
@@ -27,78 +27,88 @@ class Cell extends StatelessWidget {
         final BombNeighbors bombNeighbors = value.getBombsNear(cell: cell);
         return AspectRatio(
           aspectRatio: 1,
-          child: GestureDetector(
-            onTap: onOpenPressed,
-            onSecondaryTap: onMarkPressed,
-            onLongPress: onMarkPressed,
-            child: AnimatedContainer(
-              duration: Duration(milliseconds: 300),
-              decoration: BoxDecoration(
-                color: cell.isOpened ? Colors.blueGrey.shade50 : Colors.blueGrey.shade100,
-                border: Border.all(color: Colors.blueGrey.shade200),
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: AnimatedOpacity(
-                          opacity: cell.isOpened ? 1 : 0,
-                          duration: Duration(milliseconds: 300),
-                          child: switch (cell.isBomb) {
-                            true => Center(
-                              child: SvgPicture.asset(
-                                'assets/images/bomb.svg',
-                                width: constraints.maxWidth * 2 / 3,
-                                height: constraints.maxHeight * 2 / 3,
-                              ),
-                            ),
-                            false => switch (bombNeighbors) {
-                              BombNeighbors.zero => SizedBox.expand(),
-                              _ => FittedBox(
-                                child: Transform.scale(
-                                  scale: 0.5,
-                                  child: Text(
-                                    bombNeighbors.count.toString(),
-                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                      height: 1.0,
-                                      color: switch (bombNeighbors) {
-                                        BombNeighbors.zero => Colors.transparent,
-                                        BombNeighbors.one => Colors.blueAccent.shade700,
-                                        BombNeighbors.two => Colors.green,
-                                        BombNeighbors.three => Colors.red,
-                                        BombNeighbors.four => Colors.blue.shade900,
-                                        BombNeighbors.five => Colors.black,
-                                        BombNeighbors.six => Colors.black,
-                                        BombNeighbors.seven => Colors.black,
-                                        BombNeighbors.eight => Colors.black,
-                                      },
-                                    ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final double borderWidth = constraints.biggest.longestSide * 0.05;
+              return GestureDetector(
+                onTap: onOpenPressed,
+                onSecondaryTap: onMarkPressed,
+                onLongPress: onMarkPressed,
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: 300),
+                  decoration: BoxDecoration(
+                    color: cell.isOpened ? Colors.blueGrey.shade50 : Colors.blueGrey.shade100,
+                    border: Border(
+                      top: BorderSide(color: Colors.blueGrey.shade50, width: borderWidth),
+                      left: BorderSide(color: Colors.blueGrey.shade50, width: borderWidth),
+                      right: BorderSide(color: Colors.blueGrey.shade300, width: borderWidth),
+                      bottom: BorderSide(color: Colors.blueGrey.shade300, width: borderWidth),
+                    ),
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Stack(
+                        children: [
+                          Positioned.fill(
+                            child: AnimatedOpacity(
+                              opacity: cell.isOpened ? 1 : 0,
+                              duration: Duration(milliseconds: 300),
+                              child: switch (cell.isBomb) {
+                                true => Center(
+                                  child: SvgPicture.asset(
+                                    'assets/images/bomb.svg',
+                                    width: constraints.maxWidth * 2 / 3,
+                                    height: constraints.maxHeight * 2 / 3,
                                   ),
                                 ),
-                              ),
-                            },
-                          },
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: AnimatedOpacity(
-                          opacity: cell.isMarked ? 1 : 0,
-                          duration: Duration(milliseconds: 300),
-                          child: Center(
-                            child: SvgPicture.asset(
-                              'assets/images/flag.svg',
-                              width: constraints.maxWidth * 2 / 3,
-                              height: constraints.maxHeight * 2 / 3,
+                                false => switch (bombNeighbors) {
+                                  BombNeighbors.zero => SizedBox.expand(),
+                                  _ => FittedBox(
+                                    child: Transform.scale(
+                                      scale: 0.5,
+                                      child: Text(
+                                        bombNeighbors.count.toString(),
+                                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                          height: 1.0,
+                                          color: switch (bombNeighbors) {
+                                            BombNeighbors.zero => Colors.transparent,
+                                            BombNeighbors.one => Colors.blueAccent.shade700,
+                                            BombNeighbors.two => Colors.green,
+                                            BombNeighbors.three => Colors.red,
+                                            BombNeighbors.four => Colors.blue.shade900,
+                                            BombNeighbors.five => Colors.black,
+                                            BombNeighbors.six => Colors.black,
+                                            BombNeighbors.seven => Colors.black,
+                                            BombNeighbors.eight => Colors.black,
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                },
+                              },
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
+                          Positioned.fill(
+                            child: AnimatedOpacity(
+                              opacity: cell.isMarked ? 1 : 0,
+                              duration: Duration(milliseconds: 300),
+                              child: Center(
+                                child: SvgPicture.asset(
+                                  'assets/images/flag.svg',
+                                  width: constraints.maxWidth * 2 / 3,
+                                  height: constraints.maxHeight * 2 / 3,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
           ),
         );
       },

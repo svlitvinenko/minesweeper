@@ -6,7 +6,9 @@ import 'package:minesweeper/src/domain/models/minesweeper_state.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
 
 final class Minesweeper extends ValueNotifier<MinesweeperState> {
-  Minesweeper({required Difficulty difficulty}) : super(MinesweeperState.empty(difficulty: difficulty)) {
+  Minesweeper({
+    required Difficulty difficulty,
+  }) : super(MinesweeperState.empty(difficulty: difficulty)) {
     addListener(onChanged);
   }
 

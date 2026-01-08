@@ -7,15 +7,12 @@ import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
-import 'package:minesweeper/src/presentation/common/components/constrained_body.dart';
-import 'package:minesweeper/src/presentation/common/components/spacing.dart';
-import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
+import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
 import 'package:minesweeper/src/presentation/game/widgets/board.dart';
 import 'package:minesweeper/src/presentation/game/widgets/confetti_wrapper.dart';
 import 'package:minesweeper/src/presentation/game/widgets/game_actions.dart';
-import 'package:minesweeper/src/presentation/game/widgets/game_status.dart';
-import 'package:minesweeper/src/presentation/game/widgets/game_timer.dart';
+import 'package:minesweeper/src/presentation/game/widgets/game_app_bar.dart';
 import 'package:minesweeper/src/util/trigger.dart';
 
 class GameScreen extends StatefulWidget {
@@ -70,39 +67,30 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: GameStatus(controller: minesweeper),
-        actions: [
-          GameTimer(
-            minesweeper: minesweeper,
-            audioPlayer: tickAudioPlayer,
-          ),
-          Spacing.medium(),
-        ],
+      appBar: GameAppBar(
+        minesweeper: minesweeper,
+        audioPlayer: tickAudioPlayer,
       ),
       body: ConfettiWrapper(
         trigger: confettiTrigger,
-        child: ConstrainedBody(
-          maxScale: InterfaceScales.medium,
-          child: Column(
-            children: [
-              Spacer(),
-              Align(
-                child: Board(
-                  key: boardKey,
-                  minesweeper: minesweeper,
-                  onMarkPressed: onCellMarkPressed,
-                  onOpenPressed: onCellOpenPressed,
+        child: Column(
+          children: [
+            Expanded(
+              child: MineContainer(
+                child: Center(
+                  child: Board(
+                    key: boardKey,
+                    minesweeper: minesweeper,
+                    onMarkPressed: onCellMarkPressed,
+                    onOpenPressed: onCellOpenPressed,
+                  ),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: GameActions(
-                  onRestartPressed: onRestartPressed,
-                ),
-              ),
-            ],
-          ),
+            ),
+            GameActions(
+              onRestartPressed: onRestartPressed,
+            ),
+          ],
         ),
       ),
     );
