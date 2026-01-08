@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
+import 'package:minesweeper/src/util/function_extension.dart';
 
 class MineIconButton extends StatelessWidget {
   const MineIconButton({
@@ -16,7 +17,7 @@ class MineIconButton extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 1,
       child: GestureDetector(
-        onTap: onPressed,
+        onTap: onPressed.withHapticFeedBack,
         child: MineContainer(
           padding: EdgeInsets.zero,
           child: Center(child: icon),

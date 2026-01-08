@@ -18,24 +18,40 @@ class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final double width = MediaQuery.sizeOf(context).width;
+    final bool isCompact = width < 600;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        MineIconButton(
-          icon: const Icon(
-            Icons.chevron_left_sharp,
-            size: Spaces.giantExtent,
+        SizedBox(
+          height: isCompact ? Spaces.mediumExtent * 4 : Spaces.giantExtent * 3,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MineIconButton(
+                icon: Icon(
+                  Icons.chevron_left_sharp,
+                  size: switch (isCompact) {
+                    true => Spaces.extraLargeExtent,
+                    false => Spaces.giantExtent,
+                  },
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              Expanded(
+                child: GameStatus(
+                  controller: minesweeper,
+                ),
+              ),
+              GameTimer(minesweeper: minesweeper, audioPlayer: audioPlayer),
+            ],
           ),
-          onPressed: () => Navigator.of(context).maybePop(),
         ),
-        Expanded(
-          child: GameStatus(controller: minesweeper),
-        ),
-        GameTimer(minesweeper: minesweeper, audioPlayer: audioPlayer),
       ],
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 12);
+  Size get preferredSize => Size.fromHeight(kToolbarHeight + 12);
 }

@@ -69,53 +69,62 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return MineContainer(
-      color: Color.lerp(Theme.of(context).colorScheme.error, Colors.black, 0.80),
-      child: ValueListenableBuilder(
-        valueListenable: timeLeft,
-        builder: (context, timeLeft, _) {
-          return AnimatedBuilder(
-            animation: blinkController,
-            builder: (context, child) {
-              final bool isFaded = blinkController.value > 0.5;
-              final Color foregroundColor = switch (isFaded) {
-                true => Theme.of(context).colorScheme.error.withValues(alpha: 0.25),
-                false => Theme.of(context).colorScheme.error,
-              };
-              return Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/images/bomb.svg',
-                    colorFilter: ColorFilter.mode(
-                      foregroundColor,
-                      BlendMode.srcIn,
-                    ),
-                    width: Spaces.giantExtent,
-                    height: Spaces.giantExtent,
-                  ),
-                  Spacing.extraLarge(),
-                  SevenSegmentDisplay(
-                    backgroundColor: Colors.transparent,
-                    segmentStyle: switch (isFaded) {
-                      true => RectSegmentStyle(
-                        disabledColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
-                        enabledColor: foregroundColor,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double height = constraints.maxHeight;
+        final bool isCompact = height < Spaces.giantExtent * 3;
+        return MineContainer(
+          padding: isCompact ? EdgeInsets.all(Spaces.smallExtent) : null,
+          color: Color.lerp(Theme.of(context).colorScheme.error, Colors.black, 0.80),
+          child: ValueListenableBuilder(
+            valueListenable: timeLeft,
+            builder: (context, timeLeft, _) {
+              return AnimatedBuilder(
+                animation: blinkController,
+                builder: (context, child) {
+                  final bool isFaded = blinkController.value > 0.5;
+                  final Color foregroundColor = switch (isFaded) {
+                    true => Theme.of(context).colorScheme.error.withValues(alpha: 0.25),
+                    false => Theme.of(context).colorScheme.error,
+                  };
+                  return Row(
+                    children: [
+                      if (!isCompact) ...[
+                        SvgPicture.asset(
+                          'assets/images/bomb.svg',
+                          colorFilter: ColorFilter.mode(
+                            foregroundColor,
+                            BlendMode.srcIn,
+                          ),
+                          width: Spaces.giantExtent,
+                          height: Spaces.giantExtent,
+                        ),
+                        Spacing.extraLarge(),
+                      ],
+                      SevenSegmentDisplay(
+                        backgroundColor: Colors.transparent,
+                        segmentStyle: switch (isFaded) {
+                          true => RectSegmentStyle(
+                            disabledColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
+                            enabledColor: foregroundColor,
+                          ),
+                          false => RectSegmentStyle(
+                            disabledColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
+                            enabledColor: foregroundColor,
+                          ),
+                        },
+                        value:
+                            "${timeLeft.inMinutes.toString().padLeft(2, '0')}:${(timeLeft.inSeconds % 60).toString().padLeft(2, '0')}",
+                        size: isCompact ? 2 : 3.0,
                       ),
-                      false => RectSegmentStyle(
-                        disabledColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
-                        enabledColor: foregroundColor,
-                      ),
-                    },
-                    value:
-                        "${timeLeft.inMinutes.toString().padLeft(2, '0')}:${(timeLeft.inSeconds % 60).toString().padLeft(2, '0')}",
-                    size: 3.0,
-                  ),
-                ],
+                    ],
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

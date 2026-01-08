@@ -7,6 +7,7 @@ import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/infrastructure/audio_player_factory.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
 import 'package:minesweeper/src/presentation/game/widgets/board.dart';
@@ -42,12 +43,12 @@ class _GameScreenState extends State<GameScreen> {
     minesweeper = Minesweeper(difficulty: widget.difficulty);
     confettiTrigger = Trigger();
     minesweeper.addListener(onBoardChanged);
-    clickAudioPlayer = AudioPlayer();
-    markAudioPlayer = AudioPlayer();
-    victoryAudioPlayer = AudioPlayer();
-    failAudioPlayer = AudioPlayer();
-    bombAudioPlayer = AudioPlayer();
-    tickAudioPlayer = AudioPlayer();
+    clickAudioPlayer = MineAudioPlayer.create();
+    markAudioPlayer = MineAudioPlayer.create();
+    victoryAudioPlayer = MineAudioPlayer.create();
+    failAudioPlayer = MineAudioPlayer.create();
+    bombAudioPlayer = MineAudioPlayer.create();
+    tickAudioPlayer = MineAudioPlayer.create();
     super.initState();
   }
 
@@ -67,30 +68,34 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: GameAppBar(
-        minesweeper: minesweeper,
-        audioPlayer: tickAudioPlayer,
-      ),
+      
       body: ConfettiWrapper(
         trigger: confettiTrigger,
-        child: Column(
-          children: [
-            Expanded(
-              child: MineContainer(
-                child: Center(
-                  child: Board(
-                    key: boardKey,
-                    minesweeper: minesweeper,
-                    onMarkPressed: onCellMarkPressed,
-                    onOpenPressed: onCellOpenPressed,
+        child: SafeArea(
+          child: Column(
+            children: [
+              GameAppBar(
+                minesweeper: minesweeper,
+                audioPlayer: tickAudioPlayer,
+              ),
+              Expanded(
+                child: MineContainer(
+                  padding: EdgeInsets.zero,
+                  child: Center(
+                    child: Board(
+                      key: boardKey,
+                      minesweeper: minesweeper,
+                      onMarkPressed: onCellMarkPressed,
+                      onOpenPressed: onCellOpenPressed,
+                    ),
                   ),
                 ),
               ),
-            ),
-            GameActions(
-              onRestartPressed: onRestartPressed,
-            ),
-          ],
+              GameActions(
+                onRestartPressed: onRestartPressed,
+              ),
+            ],
+          ),
         ),
       ),
     );

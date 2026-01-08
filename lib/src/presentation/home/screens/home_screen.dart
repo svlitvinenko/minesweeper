@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/presentation/common/components/constrained_body.dart';
+import 'package:minesweeper/src/presentation/common/components/logo.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_text_button.dart';
+import 'package:minesweeper/src/presentation/common/components/sound_button.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/insets.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
@@ -28,16 +30,13 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Spacer(flex: 2),
-                Text(
-                  'Minesweeper',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  textAlign: TextAlign.center,
-                ),
+                Logo(isAuthorEnabled: true),
                 Spacer(flex: 2),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      SoundButton(),
                       Expanded(
                         child: MineTextButton(
                           text: 'Play',

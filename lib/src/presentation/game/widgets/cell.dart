@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:minesweeper/src/domain/models/bomb_neighbors.dart';
 import 'package:minesweeper/src/domain/models/cell_entity.dart';
 import 'package:minesweeper/src/domain/models/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/progress_entity.dart';
 
 class Cell extends StatelessWidget {
   const Cell({
@@ -89,15 +90,27 @@ class Cell extends StatelessWidget {
                               },
                             ),
                           ),
-                          Positioned.fill(
+                          AnimatedPositioned(
+                            left: 0,
+                            top: 0,
+                            right: value.progress is Lost ? constraints.maxHeight * 2 / 3 : 0,
+                            bottom: value.progress is Lost ? constraints.maxHeight * 2 / 3 : 0,
+                            duration: Duration(milliseconds: 300),
+                            curve: Curves.easeInOutCubic,
                             child: AnimatedOpacity(
                               opacity: cell.isMarked ? 1 : 0,
                               duration: Duration(milliseconds: 300),
                               child: Center(
-                                child: SvgPicture.asset(
-                                  'assets/images/flag.svg',
-                                  width: constraints.maxWidth * 2 / 3,
-                                  height: constraints.maxHeight * 2 / 3,
+                                child: AnimatedRotation(
+                                  
+                            duration: Duration(milliseconds: 300),
+                            curve: Curves.easeInOutCubic,
+                            turns: value.progress is Lost ? -0.125 : 0,
+                                  child: SvgPicture.asset(
+                                    'assets/images/flag.svg',
+                                    width: constraints.maxWidth * 2 / 3,
+                                    height: constraints.maxHeight * 2 / 3,
+                                  ),
                                 ),
                               ),
                             ),
