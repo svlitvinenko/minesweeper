@@ -7,6 +7,7 @@ import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/common/components/spacing.dart';
+import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/spaces.dart';
 import 'package:segment_display/segment_display.dart';
 
@@ -71,8 +72,8 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double height = constraints.maxHeight;
-        final bool isCompact = height < Spaces.giantExtent * 3;
+        final InterfaceScales scale = InterfaceScales.suitableFor(size: MediaQuery.sizeOf(context));
+    final bool isCompact = scale == InterfaceScales.compact;
         return MineContainer(
           padding: isCompact ? EdgeInsets.all(Spaces.smallExtent) : null,
           color: Color.lerp(Theme.of(context).colorScheme.error, Colors.black, 0.80),

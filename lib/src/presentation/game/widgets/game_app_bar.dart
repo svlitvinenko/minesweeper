@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_icon_button.dart';
+import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/spaces.dart';
 import 'package:minesweeper/src/presentation/game/widgets/game_status.dart';
 import 'package:minesweeper/src/presentation/game/widgets/game_timer.dart';
@@ -18,8 +19,8 @@ class GameAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.sizeOf(context).width;
-    final bool isCompact = width < 600;
+    final InterfaceScales scale = InterfaceScales.suitableFor(size: MediaQuery.sizeOf(context));
+    final bool isCompact = scale == InterfaceScales.compact;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

@@ -26,6 +26,7 @@ class Cell extends StatelessWidget {
       valueListenable: minesweeper,
       builder: (context, value, child) {
         final BombNeighbors bombNeighbors = value.getBombsNear(cell: cell);
+        final bool isFlagOffsetEnabled = value.progress is Lost && cell.isOpened && cell.isBomb;
         return AspectRatio(
           aspectRatio: 1,
           child: LayoutBuilder(
@@ -93,8 +94,8 @@ class Cell extends StatelessWidget {
                           AnimatedPositioned(
                             left: 0,
                             top: 0,
-                            right: value.progress is Lost ? constraints.maxHeight * 2 / 3 : 0,
-                            bottom: value.progress is Lost ? constraints.maxHeight * 2 / 3 : 0,
+                            right: isFlagOffsetEnabled ? constraints.maxHeight * 2 / 3 : 0,
+                            bottom: isFlagOffsetEnabled ? constraints.maxHeight * 2 / 3 : 0,
                             duration: Duration(milliseconds: 300),
                             curve: Curves.easeInOutCubic,
                             child: AnimatedOpacity(
@@ -105,7 +106,7 @@ class Cell extends StatelessWidget {
                                   
                             duration: Duration(milliseconds: 300),
                             curve: Curves.easeInOutCubic,
-                            turns: value.progress is Lost ? -0.125 : 0,
+                            turns: isFlagOffsetEnabled ? -0.125 : 0,
                                   child: SvgPicture.asset(
                                     'assets/images/flag.svg',
                                     width: constraints.maxWidth * 2 / 3,
