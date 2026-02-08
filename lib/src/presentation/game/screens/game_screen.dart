@@ -7,7 +7,7 @@ import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/domain/models/minesweeper.dart';
 import 'package:minesweeper/src/domain/models/progress_entity.dart';
-import 'package:minesweeper/src/infrastructure/audio_player_factory.dart';
+import 'package:minesweeper/src/infrastructure/mine_audio_player.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
 import 'package:minesweeper/src/presentation/game/widgets/board.dart';

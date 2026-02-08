@@ -7,6 +7,7 @@ environment:
   sdk: ^3.8.1
 
 dependencies:
+  audio_session: ^0.2.2
   audioplayers: ^6.5.1
   auto_size_text: ^3.0.0
   collection: ^1.19.1
@@ -20,6 +21,7 @@ dependencies:
   segment_display: ^0.5.0
   url_launcher: ^6.3.2
   vector_math: ^2.1.4
+  window_manager: ^0.5.1
 
 dev_dependencies:
   flutter_test:

@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: MineContainer(
+        padding: EdgeInsets.zero,
         child: ConstrainedBody(
           maxScale: InterfaceScales.medium,
           child: Padding(

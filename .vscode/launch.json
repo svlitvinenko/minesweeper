@@ -6,18 +6,18 @@
     "configurations": [
     
         {
-            "name": "minesweeper",
+            "name": "Debug",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "minesweeper (profile mode)",
+            "name": "Profile",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "minesweeper (release mode)",
+            "name": "Release",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

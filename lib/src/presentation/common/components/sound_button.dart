@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:minesweeper/src/infrastructure/audio_player_factory.dart';
+import 'package:minesweeper/src/infrastructure/mine_audio_player.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_icon_button.dart';
 
 class SoundButton extends StatelessWidget {

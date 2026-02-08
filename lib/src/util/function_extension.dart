@@ -1,6 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
-import 'package:minesweeper/src/infrastructure/audio_player_factory.dart';
+import 'package:minesweeper/src/infrastructure/mine_audio_player.dart';
 
 final AudioPlayer hapticAudioPlayer = MineAudioPlayer.create();
 
