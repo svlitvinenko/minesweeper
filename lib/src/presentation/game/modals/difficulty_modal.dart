@@ -74,13 +74,13 @@ class _DifficultyModalBody extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       SvgPicture.asset(
-                                        'assets/images/bomb.svg',
+                                        'assets/images/mine.svg',
                                         width: Spaces.mediumExtent,
                                         height: Spaces.mediumExtent,
                                       ),
                                       SizedBox(width: Spaces.smallExtent),
                                       Text(
-                                        'x${difficulty.bombs.toString().padLeft(2, '0')}',
+                                        'x${difficulty.mines.toString().padLeft(2, '0')}',
                                         style: Theme.of(context).textTheme.labelSmall,
                                       ),
                                     ],

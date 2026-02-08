@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
 import 'package:minesweeper/src/domain/models/minesweeper_state.dart';
-import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/domain/models/progress.dart';
 
 final class Minesweeper extends ValueNotifier<MinesweeperState> {
   Minesweeper({
@@ -32,7 +32,7 @@ final class Minesweeper extends ValueNotifier<MinesweeperState> {
       case Won():
         _deadlineTimer?.cancel();
         _deadlineTimer = null;
-      case Progress():
+      case InProgress():
         _deadlineTimer ??= Timer(
           difficulty.duration,
           () {
@@ -46,8 +46,8 @@ final class Minesweeper extends ValueNotifier<MinesweeperState> {
                 return;
               case Won():
                 return;
-              case Progress():
-                this.value = value.openAllBombs();
+              case InProgress():
+                this.value = value.openAllMines();
             }
           },
         );

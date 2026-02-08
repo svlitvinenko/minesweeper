@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:minesweeper/src/domain/models/cell_entity.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/cell.dart';
 import 'package:minesweeper/src/domain/models/minesweeper_state.dart';
-import 'package:minesweeper/src/presentation/game/widgets/cell.dart';
+import 'package:minesweeper/src/presentation/game/widgets/cell_tile.dart';
 
 class Board extends StatelessWidget {
   const Board({
@@ -14,8 +14,8 @@ class Board extends StatelessWidget {
 
   final Minesweeper minesweeper;
 
-  final void Function(CellEntity cell) onOpenPressed;
-  final void Function(CellEntity cell) onMarkPressed;
+  final void Function(Cell cell) onOpenPressed;
+  final void Function(Cell cell) onMarkPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +29,9 @@ class Board extends StatelessWidget {
               return Expanded(
                 child: Row(
                   children: List.generate(board.difficulty.size, (x) {
-                    final CellEntity cell = board.getCellAt(x: x, y: y);
+                    final Cell cell = board.getCellAt(x: x, y: y);
                     return Expanded(
-                      child: Cell(
+                      child: CellTile(
                         cell: cell,
                         minesweeper: minesweeper,
                         onOpenPressed: () => onOpenPressed(cell),

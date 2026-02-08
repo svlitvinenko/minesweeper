@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
-import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/progress.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/common/components/spacing.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
@@ -40,11 +40,11 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
       final Duration time = switch (widget.minesweeper.value.progress) {
         NotStarted() => widget.minesweeper.difficulty.duration,
         Lost(reason: final reason) => switch (reason) {
-          LostReason.openedBomb => timeLeft.value,
+          LostReason.openedMine => timeLeft.value,
           LostReason.deadline => Duration.zero,
         },
         Won() => timeLeft.value,
-        Progress() => switch (widget.minesweeper.value.deadline) {
+        InProgress() => switch (widget.minesweeper.value.deadline) {
           final DateTime deadline => deadline.difference(DateTime.now()) + Duration(seconds: 1),
           null => widget.minesweeper.difficulty.duration,
         },
@@ -73,7 +73,7 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, constraints) {
         final InterfaceScales scale = InterfaceScales.suitableFor(size: MediaQuery.sizeOf(context));
-    final bool isCompact = scale == InterfaceScales.compact;
+        final bool isCompact = scale == InterfaceScales.compact;
         return MineContainer(
           padding: isCompact ? EdgeInsets.all(Spaces.smallExtent) : null,
           color: Color.lerp(Theme.of(context).colorScheme.error, Colors.black, 0.80),
@@ -92,7 +92,7 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
                     children: [
                       if (!isCompact) ...[
                         SvgPicture.asset(
-                          'assets/images/bomb.svg',
+                          'assets/images/mine.svg',
                           colorFilter: ColorFilter.mode(
                             foregroundColor,
                             BlendMode.srcIn,
@@ -130,7 +130,7 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
   }
 
   Future<void> onTimeChanged() async {
-    if (widget.minesweeper.value.progress is Progress) {
+    if (widget.minesweeper.value.progress is InProgress) {
       final double percentDeadlineLeft =
           timeLeft.value.inMilliseconds / widget.minesweeper.difficulty.duration.inMilliseconds;
       final double volume = (1 - percentDeadlineLeft).clamp(0.1, 1.0);
@@ -159,7 +159,7 @@ class _GameTimerState extends State<GameTimer> with TickerProviderStateMixin {
   }
 
   void onGameChaged() {
-    if (widget.minesweeper.value.progress is! Progress) {
+    if (widget.minesweeper.value.progress is! InProgress) {
       isBlinkingController.value = false;
     }
   }

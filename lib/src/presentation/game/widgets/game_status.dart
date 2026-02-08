@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
-import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/progress.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 
@@ -32,7 +32,7 @@ class GameStatus extends StatelessWidget {
             child: ValueListenableBuilder(
               valueListenable: controller,
               builder: (context, value, _) {
-                final ProgressEntity progress = value.progress;
+                final Progress progress = value.progress;
                 return switch (progress) {
                   NotStarted() => Text(
                     'Open any cell',
@@ -58,8 +58,8 @@ class GameStatus extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  Progress() => Text(
-                    '${progress.marks} / ${progress.bombsTotal} marked',
+                  InProgress() => Text(
+                    '${progress.marks} / ${progress.minesTotal} marked',
                     style: baseStyle?.copyWith(
                       height: 1.0,
                       color: Colors.black,

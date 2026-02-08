@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:minesweeper/src/domain/models/bomb_neighbors.dart';
-import 'package:minesweeper/src/domain/models/cell_entity.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
-import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/cell.dart';
+import 'package:minesweeper/src/domain/models/mine_neighbors.dart';
+import 'package:minesweeper/src/domain/models/progress.dart';
 
-class Cell extends StatelessWidget {
-  const Cell({
+class CellTile extends StatelessWidget {
+  const CellTile({
     super.key,
     required this.cell,
     required this.onOpenPressed,
@@ -15,7 +15,7 @@ class Cell extends StatelessWidget {
   });
 
   final Minesweeper minesweeper;
-  final CellEntity cell;
+  final Cell cell;
 
   final void Function() onOpenPressed;
   final void Function() onMarkPressed;
@@ -25,8 +25,8 @@ class Cell extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: minesweeper,
       builder: (context, value, child) {
-        final BombNeighbors bombNeighbors = value.getBombsNear(cell: cell);
-        final bool isFlagOffsetEnabled = value.progress is Lost && cell.isOpened && cell.isBomb;
+        final MineNeighbors bombNeighbors = value.getMinesNear(cell: cell);
+        final bool isFlagOffsetEnabled = value.progress is Lost && cell.isOpened && cell.isMine;
         return AspectRatio(
           aspectRatio: 1,
           child: LayoutBuilder(
@@ -55,16 +55,16 @@ class Cell extends StatelessWidget {
                             child: AnimatedOpacity(
                               opacity: cell.isOpened ? 1 : 0,
                               duration: Duration(milliseconds: 300),
-                              child: switch (cell.isBomb) {
+                              child: switch (cell.isMine) {
                                 true => Center(
                                   child: SvgPicture.asset(
-                                    'assets/images/bomb.svg',
+                                    'assets/images/mine.svg',
                                     width: constraints.maxWidth * 2 / 3,
                                     height: constraints.maxHeight * 2 / 3,
                                   ),
                                 ),
                                 false => switch (bombNeighbors) {
-                                  BombNeighbors.zero => SizedBox.expand(),
+                                  MineNeighbors.zero => SizedBox.expand(),
                                   _ => FittedBox(
                                     child: Transform.scale(
                                       scale: 0.5,
@@ -73,15 +73,15 @@ class Cell extends StatelessWidget {
                                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                           height: 1.0,
                                           color: switch (bombNeighbors) {
-                                            BombNeighbors.zero => Colors.transparent,
-                                            BombNeighbors.one => Colors.blueAccent.shade700,
-                                            BombNeighbors.two => Colors.green,
-                                            BombNeighbors.three => Colors.red,
-                                            BombNeighbors.four => Colors.blue.shade900,
-                                            BombNeighbors.five => Colors.black,
-                                            BombNeighbors.six => Colors.black,
-                                            BombNeighbors.seven => Colors.black,
-                                            BombNeighbors.eight => Colors.black,
+                                            MineNeighbors.zero => Colors.transparent,
+                                            MineNeighbors.one => Colors.blueAccent.shade700,
+                                            MineNeighbors.two => Colors.green,
+                                            MineNeighbors.three => Colors.red,
+                                            MineNeighbors.four => Colors.blue.shade900,
+                                            MineNeighbors.five => Colors.black,
+                                            MineNeighbors.six => Colors.black,
+                                            MineNeighbors.seven => Colors.black,
+                                            MineNeighbors.eight => Colors.black,
                                           },
                                         ),
                                       ),
@@ -103,10 +103,9 @@ class Cell extends StatelessWidget {
                               duration: Duration(milliseconds: 300),
                               child: Center(
                                 child: AnimatedRotation(
-                                  
-                            duration: Duration(milliseconds: 300),
-                            curve: Curves.easeInOutCubic,
-                            turns: isFlagOffsetEnabled ? -0.125 : 0,
+                                  duration: Duration(milliseconds: 300),
+                                  curve: Curves.easeInOutCubic,
+                                  turns: isFlagOffsetEnabled ? -0.125 : 0,
                                   child: Transform.scale(
                                     scale: 1.25,
                                     child: Image.asset(

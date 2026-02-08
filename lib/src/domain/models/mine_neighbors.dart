@@ -1,4 +1,4 @@
-enum BombNeighbors {
+enum MineNeighbors {
   zero(count: 0),
   one(count: 1),
   two(count: 2),
@@ -11,11 +11,11 @@ enum BombNeighbors {
 
   final int count;
 
-  const BombNeighbors({required this.count});
+  const MineNeighbors({required this.count});
 
-  static BombNeighbors fromCount(int count) {
+  static MineNeighbors fromCount(int count) {
     final int c = count.clamp(zero.count, eight.count);
-    final BombNeighbors result = BombNeighbors.values.firstWhere((e) => e.count == c);
+    final MineNeighbors result = MineNeighbors.values.firstWhere((e) => e.count == c);
     return result;
   }
 }

@@ -2,11 +2,11 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
-import 'package:minesweeper/src/domain/models/cell_entity.dart';
-import 'package:minesweeper/src/domain/models/coordinates_entity.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
+import 'package:minesweeper/src/domain/models/cell.dart';
+import 'package:minesweeper/src/domain/models/coordinates.dart';
 import 'package:minesweeper/src/domain/models/difficulty.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
-import 'package:minesweeper/src/domain/models/progress_entity.dart';
+import 'package:minesweeper/src/domain/models/progress.dart';
 import 'package:minesweeper/src/infrastructure/mine_audio_player.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_container.dart';
 import 'package:minesweeper/src/presentation/game/modals/difficulty_modal.dart';
@@ -68,7 +68,6 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       body: ConfettiWrapper(
         trigger: confettiTrigger,
         child: SafeArea(
@@ -101,12 +100,12 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  void onCellOpenPressed(CellEntity cell) {
+  void onCellOpenPressed(Cell cell) {
     playClickSound();
     minesweeper.value = minesweeper.value.open(cell);
   }
 
-  void onCellMarkPressed(CellEntity cell) {
+  void onCellMarkPressed(Cell cell) {
     playMarkSound();
     minesweeper.value = minesweeper.value.mark(cell);
   }
@@ -134,13 +133,13 @@ class _GameScreenState extends State<GameScreen> {
         HapticFeedback.heavyImpact();
         confettiTrigger.trigger();
         playVictorySound();
-      case Progress():
+      case InProgress():
         HapticFeedback.mediumImpact();
         return;
     }
   }
 
-  void _playExplosions(BuildContext context, {required List<CoordinatesEntity> coordinates}) {
+  void _playExplosions(BuildContext context, {required List<Coordinates> coordinates}) {
     playBombSound();
     playFailSound();
     for (final c in coordinates) {
@@ -194,7 +193,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> playBombSound() async {
     await bombAudioPlayer.stop();
-    await bombAudioPlayer.play(AssetSource('sounds/bomb.mp3'));
+    await bombAudioPlayer.play(AssetSource('sounds/explosion.mp3'));
   }
 
   Future<void> playFailSound() async {
@@ -205,7 +204,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> playMarkSound() async {
     await markAudioPlayer.stop();
-    await markAudioPlayer.play(AssetSource('sounds/mark.mp3'));
+    await markAudioPlayer.play(AssetSource('sounds/flag.mp3'));
   }
 
   Future<void> playClickSound() async {

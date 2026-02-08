@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 final ColorScheme colorScheme = ColorScheme.fromSeed(
   seedColor: Colors.blueGrey,
@@ -11,7 +10,8 @@ final ColorScheme colorScheme = ColorScheme.fromSeed(
 
 final ThemeData themeData = ThemeData(
   useMaterial3: true,
-  textTheme: GoogleFonts.pressStart2pTextTheme().apply(
+  textTheme: Typography.material2021().englishLike.apply(
+    fontFamily: 'PressStart2P',
     bodyColor: Colors.blueGrey.shade900,
     displayColor: Colors.blueGrey.shade900,
   ),

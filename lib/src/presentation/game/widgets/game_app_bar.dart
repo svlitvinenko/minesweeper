@@ -1,6 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:minesweeper/src/domain/models/minesweeper.dart';
+import 'package:minesweeper/src/domain/minesweeper.dart';
 import 'package:minesweeper/src/presentation/common/components/mine_icon_button.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/interface_scales.dart';
 import 'package:minesweeper/src/presentation/common/dimensions/spaces.dart';
